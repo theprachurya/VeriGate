@@ -1,6 +1,6 @@
-# Reliability-aware audio-visual deepfake detection
+# VeriGate — Reliability-Aware Audio-Visual Deepfake Detection
 
-This repository implements a compact audio-visual detector with a per-window reliability gate. It follows the architecture, input contract, split protocol, and evaluation rules in [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md), which matches the attached master plan. No benchmark results are claimed by the code.
+**VeriGate** implements a compact audio-visual deepfake detector with a per-window reliability gate. It follows the architecture, input contract, split protocol, and evaluation rules in [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md). No benchmark results are claimed by the code beyond evaluated artifacts.
 
 ## Setup
 
@@ -60,15 +60,17 @@ You can also set `datasets.fakeavceleb.root` in `configs/data_config.yaml`. Keep
 
 ## Run the project
 
-### Open the local review interface
+### Open the local VeriGate review interface
 
-Start the browser app with a full audio-visual checkpoint:
+Start the browser forensic app with a full audio-visual checkpoint:
 
 ```bash
 python scripts/serve_web.py --checkpoint artifacts/checkpoints/reliability_fusion/best_model.pt
+# Or fall back to a nominal 0.5 threshold when FakeAVCeleb validation data is unmounted:
+python scripts/serve_web.py --checkpoint artifacts/checkpoints/reliability_fusion/best_model.pt --allow-default-threshold
 ```
 
-Then open `http://127.0.0.1:7860`. The server binds to the local machine by default. It scores the first configured 2-second window, chooses its decision threshold from the FakeAVCeleb validation split, and caches that threshold for the checkpoint and manifest. The first prediction can take longer while this threshold is fit. Upload limits are in `configs/web_app_config.yaml`; the app preprocesses each upload in a temporary directory and removes it after scoring. Use a full AV checkpoint; unimodal audio checkpoints cannot produce a fused prediction.
+Then open `http://127.0.0.1:7860`. The server binds to `127.0.0.1` by default, scores sliding 2-second windows across clips, exposes per-modality reliability weights ($w_v, w_a$), blur & SNR quality diagnostics, SHA-256 chain-of-custody verification, interactive timeline seeking, and JSON/printable forensic reports. Upload limits are configured in `configs/web_app_config.yaml`.
 
 1. Build the source table and identity-disjoint split manifests, then inspect the audit report:
 

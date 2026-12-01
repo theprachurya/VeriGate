@@ -15,7 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.inference.clip_service import ClipPredictionService, InferenceInputError
+from src.inference.clip_service import ClipPredictionService, InferenceInputError, sample_forensic_preview
 from src.utils.config_loader import load_yaml
 
 logger = logging.getLogger("serve_web")
@@ -33,6 +33,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--manifest-dir", default="manifests/splits")
     parser.add_argument("--host", default=None, help="Defaults to the local-only host in web_app_config.yaml.")
     parser.add_argument("--port", type=int, default=None)
+    parser.add_argument(
+        "--allow-default-threshold",
+        action="store_true",
+        help="Fallback to nominal 0.5 threshold if FakeAVCeleb validation data is not locally mounted.",
+    )
     return parser.parse_args()
 
 
@@ -66,6 +71,9 @@ class ReviewRequestHandler(BaseHTTPRequestHandler):
             return
         if route == "/api/status":
             self._send_json(200, self.service.status())
+            return
+        if route == "/api/sample-preview":
+            self._send_json(200, sample_forensic_preview())
             return
         self._send_json(404, {"error": "Route not found"})
 
@@ -154,6 +162,7 @@ def main() -> int:
         eval_config_path=args.eval_config,
         manifest_dir=args.manifest_dir,
         web_config_path=web_config_path,
+        allow_default_threshold=args.allow_default_threshold,
     )
     service.load_model()
 
