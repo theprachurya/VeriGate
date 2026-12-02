@@ -18,7 +18,8 @@ from src.inference.clip_service import (
 )
 
 
-CHECKPOINT_PATH = Path("artifacts/checkpoints/reliability_fusion/best_model.pt")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+CHECKPOINT_PATH = PROJECT_ROOT / "artifacts/checkpoints/reliability_fusion/best_model.pt"
 
 
 def test_service_initialization_missing_checkpoint() -> None:
@@ -91,7 +92,7 @@ def test_threshold_cache_generation_and_load() -> None:
 
 def test_web_index_fixes_maxduration_and_has_custody_hooks() -> None:
     """Ensures web/index.html uses status.max_clip_duration_s cleanly without ReferenceError."""
-    html = Path("web/index.html").read_text(encoding="utf-8")
+    html = (PROJECT_ROOT / "web" / "index.html").read_text(encoding="utf-8")
     assert "maxDuration}" not in html
     assert "status.max_clip_duration_s" in html
     assert "clipShaDisplay" in html
